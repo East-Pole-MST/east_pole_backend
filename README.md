@@ -57,3 +57,55 @@ $key = ((Get-Content .env | Where-Object { $_ -match '^SUPABASE_ANON_KEY=' }) -r
 
 Expected response: {"message":"Hello Functions!"}
 
+
+
+## Local Development & Submodule Workflow
+
+### 1. Cloning with the Backend Submodule
+From a fresh clone of the parent repository:
+```powershell
+git clone --recurse-submodules [https://github.com/East-Pole-MST/east_pole_project.git](https://github.com/East-Pole-MST/east_pole_project.git)
+# Or if already cloned:
+git submodule update --init --recursive
+```
+
+### 2. Local Environment Setup
+```powershell
+cd east_pole_backend
+Copy-Item .env.example .env
+# Fill in SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY, and SUPABASE_DB_PASSWORD
+npx supabase login
+npx supabase link --project-ref etxeifqfutrckgnxuoak
+```
+
+### 3. Creating, Modifying, and Testing Edge Functions Locally
+Create a new Edge Function:
+```powershell
+npx supabase functions new <function-name>
+```
+
+Run functions locally (requires Docker Desktop):
+```powershell
+npx supabase start
+npx supabase functions serve --env-file .env
+```
+
+Invoke a local function in another PowerShell window:
+```powershell
+$key = ((Get-Content .env \vert{} Where-Object {$_ -match '^SUPABASE_ANON_KEY=' }) -replace '^SUPABASE_ANON_KEY=', '').Trim().Trim('"').Trim("'")
+curl.exe -X POST "[http://127.0.0.1:54321/functions/v1/health](http://127.0.0.1:54321/functions/v1/health)" -H "Authorization: Bearer $key" -H "apikey: $key" -H "Content-Type: application/json" -d '{\"name\":\"LocalTest\"}'
+```
+
+Deploy a function to the linked Supabase project:
+```powershell
+npx supabase functions deploy health --no-verify-jwt
+```
+
+### 4. Creating Database Migrations
+```powershell
+npx supabase migration new <descriptive_name>
+# Edit the generated SQL file in supabase/migrations/
+npx supabase db push --remote
+```
+
+*(Note: Adding `--remote` is for a no-Docker workflow)
