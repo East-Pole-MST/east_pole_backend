@@ -109,3 +109,31 @@ npx supabase db push --remote
 ```
 
 *(Note: Adding `--remote` is for a no-Docker workflow)
+
+
+## CI/CD Pipeline & Deployment
+
+### How Automation Works
+- **Pull Requests (`ci.yml`):** Opening or updating a pull request runs **CI - Validate Backend**, which validates SQL migration filenames/contents and runs `deno check` and `deno lint` on Edge Functions. Branch protection requires this check to pass and code review to be satisfied before merging. While prerequisite stacked PRs are still unmerged, PRs can target their parent feature branch first and merge into `main` once earlier PRs land.
+- **Merges to `main` (`deploy.yml`):** Merging a PR into `main` runs **CD - Deploy Backend to Supabase**, which links the Supabase project (`east-pole-dev`), pushes pending database migrations, and deploys Edge Functions automatically.
+
+### Required GitHub Secrets
+`SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_ID`, and `SUPABASE_DB_PASSWORD` are configured under **Settings → Secrets and variables → Actions → Repository secrets**.
+
+### Troubleshooting & Recovery
+1. **Inspect failed workflow logs:** Go to the **Actions** tab on GitHub, open the failed workflow run, and expand the failed step to read the exact error output.
+2. **Fix forward via PR:** Create a branch from `main` (or the active stacked base branch), fix the migration SQL, Edge Function code, or workflow step, open a PR, let CI pass, and merge.
+3. **Repair out-of-sync migration history:** If remote migration state diverges from local migrations, check remote status and repair history with the Supabase CLI:
+   ```powershell
+   npx supabase migration list --remote
+   npx supabase migration repair
+   ```
+
+### Updating Parent Repo Submodule
+```powershell
+# From the root of your local east_pole_project parent repository
+git submodule update --remote east_pole_backend
+git add east_pole_backend
+git commit -m "Update east_pole_backend submodule to latest main"
+git push
+```
