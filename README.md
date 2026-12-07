@@ -137,3 +137,88 @@ git add east_pole_backend
 git commit -m "Update east_pole_backend submodule to latest main"
 git push
 ```
+
+
+## OCR Service (Edge Function `ocr`)
+
+Image-to-text endpoint for the editor's "import image" feature (ticket #5). Convert-to-Markdown is added on top in ticket #6; this function returns raw text plus layout data.
+
+### Engine selection and data handling
+
+| Item | Decision |
+|---|---|
+| Engine | [OCR.space](https://ocr.space/ocrapi) hosted API (engine 2), used through a replaceable adapter. No model training. |
+| Where it runs | OCR.space's servers. The Edge Function only validates the request and forwards it, so no CPU-heavy OCR runs inside Supabase. |
+| Cost | Free tier (free API key, no payment method). Free-tier limits: 1 MB per image and a rate limit, so the default `OCR_MAX_BYTES` is 1,000,000. **Do not upgrade to a paid plan without team approval.** |
+| Data handling | Uploaded images are sent to a third party (OCR.space). Do not use screenshots of private or sensitive documents. The API key stays in the server environment. The function never logs image bytes or recognized text. |
+| Swapping engines | Implement `OcrProvider` (`supabase/functions/_shared/ocr/types.ts`) in a new file under `_shared/ocr/providers/` and select it in `functions/ocr/index.ts`. The handler, validation and tests do not change. |
+
+### API contract
+
+`POST /functions/v1/ocr`
+
+* Headers: `Authorization: Bearer <user access token>` (a signed-in user's session token; the publishable key alone is rejected).
+* Body: `multipart/form-data`
+  * `image` (required): one PNG or JPEG, at most `OCR_MAX_BYTES` bytes and `OCR_MAX_PIXELS` pixels (width x height).
+  * `language` (optional): three-letter code, default `eng`.
+
+Success `200`:
+
+```json
+{
+  "text": "Meeting Notes\nBuy milk",
+  "blocks": [
+    { "text": "Meeting Notes", "bbox": { "left": 10, "top": 10, "width": 150, "height": 20 }, "confidence": null }
+  ],
+  "language": "eng",
+  "provider": "ocrspace",
+  "empty": false,
+  "warnings": []
+}
+```
+
+* A valid image with no text returns `200` with `"text": ""`, `"empty": true` and the warning `no_text_detected`. This is not an error.
+* Other warnings: `partial_result`, `image_was_rotated`.
+* `confidence` is `null` when the engine does not report it (OCR.space does not).
+* `bbox` values are pixels in the source image.
+
+Errors (`{ "error": { "code": "...", "message": "..." } }`):
+
+| Status | `code` | Meaning |
+|---|---|---|
+| 400 | `invalid_request`, `missing_image`, `empty_file`, `invalid_language`, `corrupt_image` | Bad form, no image, empty file, bad language, or a truncated/corrupt PNG or JPEG |
+| 401 | `unauthorized` | Missing, invalid or expired session token |
+| 405 | `method_not_allowed` | Not a POST (OPTIONS is allowed for CORS) |
+| 413 | `image_too_large`, `image_dimensions_too_large` | Over the byte or pixel limit |
+| 415 | `unsupported_media_type`, `unsupported_image_type` | Not multipart, or the file content is not PNG/JPEG (checked from the bytes, not the file name) |
+| 500 | `server_misconfigured`, `internal_error` | Server setup problem or unexpected error (details are never returned) |
+| 502 | `provider_error`, `provider_unavailable` | The OCR engine failed or could not be reached |
+| 503 | `ocr_not_configured` | `OCR_SPACE_API_KEY` is not set |
+| 504 | `provider_timeout` | The engine did not answer within `OCR_TIMEOUT_MS` |
+
+### Setup
+
+1. Get a free key at https://ocr.space/ocrapi/freekey (use a team-owned email, not a personal one).
+2. Local: put `OCR_SPACE_API_KEY=<key>` in `.env` (see `.env.example`), then `npx supabase functions serve --env-file .env`.
+3. Deployed: `npx supabase secrets set OCR_SPACE_API_KEY=<key>` (or Dashboard -> Edge Functions -> Secrets), then merge to `main` (CD deploys the function) or `npx supabase functions deploy ocr --no-verify-jwt`.
+4. Never commit the key. Optional overrides: `OCR_MAX_BYTES`, `OCR_MAX_PIXELS`, `OCR_TIMEOUT_MS`.
+
+### Tests
+
+Unit tests use mocked provider responses (clean printed text, rotated/partial, blank, provider failure, timeout, invalid and corrupt inputs, auth and limit checks), so they need no network or secrets and run in CI:
+
+```powershell
+deno test --config supabase/functions/ocr/deno.json supabase/functions/_shared supabase/functions/ocr
+deno check --config supabase/functions/ocr/deno.json supabase/functions/ocr/index.ts
+deno lint supabase/functions
+```
+
+### Real smoke test
+
+With the function running locally or deployed, and a signed-in user's access token in `$token`:
+
+```powershell
+curl.exe -X POST "$env:SUPABASE_URL/functions/v1/ocr" -H "Authorization: Bearer $token" -H "apikey: $env:SUPABASE_ANON_KEY" -F "image=@sample.png;type=image/png" -F "language=eng"
+```
+
+Expected: HTTP 200 and the text from the image in `text`.
