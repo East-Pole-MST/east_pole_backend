@@ -46,7 +46,21 @@ Deno.test("valid PNG returns text, blocks and provider name", async () => {
   assertEquals(body.text, "Hello world");
   assertEquals(body.provider, "fake");
   assertEquals(body.empty, false);
-  assertEquals(body.warnings, []);
+  // The fake provider returns no bounding boxes, so layout is unavailable.
+  assertEquals(body.warnings, ["layout_unavailable"]);
+  assertEquals(body.markdown, "Hello world");
+  assertEquals(body.uncertain, []);
+});
+
+Deno.test("blank image has empty markdown", async () => {
+  const handler = handlerWith({
+    provider: fakeProvider(() =>
+      Promise.resolve({ text: "", blocks: [], language: "eng", warnings: [] })
+    ),
+  });
+  const body = await (await handler(multipartRequest({ image: makePng(100, 100) }))).json();
+  assertEquals(body.markdown, "");
+  assertEquals(body.uncertain, []);
 });
 
 Deno.test("valid JPEG is accepted", async () => {
