@@ -1,0 +1,60 @@
+name: CI - Validate Backend
+
+on:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v3
+
+      - name: Validate database migrations
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -d "supabase/migrations" ]; then
+            shopt -s nullglob
+            files=(supabase/migrations/*.sql)
+            for f in "${files[@]}"; do
+              base=$(basename "$f")
+              if [[ ! "$base" =~ ^[0-9]{14}_[a-z0-9_]+\.sql$ ]]; then
+                echo "Invalid migration filename: $base (expected <14-digit-timestamp>_<name>.sql)"
+                exit 1
+              fi
+              if [ ! -s "$f" ] || [ -z "$(tr -d '[:space:]' < "$f")" ]; then
+                echo "Migration file is empty: $f"
+                exit 1
+              fi
+            done
+          fi
+          echo "Migration validation passed."
+
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2
+
+      - name: Type-check and lint Edge Functions
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -d "supabase/functions" ]; then
+            for fn_dir in supabase/functions/*/; do
+              [ -d "$fn_dir" ] || continue
+              fn_name=$(basename "$fn_dir")
+              [ "$fn_name" = "_shared" ] && continue
+              entry="${fn_dir}index.ts"
+              if [ -f "$entry" ]; then
+                if [ -f "${fn_dir}deno.json" ]; then
+                  deno check --config "${fn_dir}deno.json" "$entry"
+                else
+                  deno check "$entry"
+                fi
+                deno lint "$fn_dir"
+              fi
+            done
+          fi
+          echo "Edge Function checks passed."
