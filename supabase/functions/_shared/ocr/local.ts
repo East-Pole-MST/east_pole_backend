@@ -42,5 +42,7 @@ export function createLocalHandler(apiKey: string) {
 
 export const FIXTURES = {
   printed: new URL("./fixtures/sample.png", import.meta.url),
+  // Simulated phone photo (tilt, uneven light, noise); see fixtures/make_sample_photo.py.
+  photo: new URL("./fixtures/sample_photo.jpg", import.meta.url),
   blank: new URL("./fixtures/sample_blank.png", import.meta.url),
 };
