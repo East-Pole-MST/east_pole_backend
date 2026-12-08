@@ -40,6 +40,7 @@ This document goes over the setup steps for the **East Pole** backend.
 
 * Never commit `.env` or secrets to Git. `.env` is ignored via `.gitignore`. 
 * Always enable Row-Level Security (RLS) on any new table created in the public schema.
+* This project doesn't give the API roles access to new tables automatically. In the same migration that creates a table, grant access to the roles that need it (for example `grant select, insert, update, delete on table public.<name> to authenticated, service_role;`). Without that, every request fails with "permission denied for table", even with correct RLS policies. `public.profiles` has no grants yet, so add them before the app uses it.
 
 ## 4. Verification Steps
 
