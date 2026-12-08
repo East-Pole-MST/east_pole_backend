@@ -45,7 +45,7 @@ There are no toolbars to hunt through. East Pole uses Markdown, so you format as
 
 ## Bookmark a spot
 
-Click in the text where you want to come back to, then choose **Bookmark** at the top of the page and give it a short name. It appears in the column on the right, and a blue dot appears in the margin beside that line.
+Click in the text where you want to come back to, then choose **Bookmark** at the top of the page and give it a short name. It appears under **Bookmarks** next to your text, and a blue dot appears in the margin beside that line.
 
 - Click a name in the column to jump back to that spot. The page scrolls there and your cursor goes with it.
 - Click the **×** beside a name to remove that bookmark. Your text is not touched.
