@@ -502,7 +502,14 @@
       "import_map": "./functions/health/deno.json",
       "entrypoint": "./functions/health/index.ts"
     },
-
+    "ocr": {
+      "enabled": true,
+      // The function validates the user's session itself (see functions/ocr/index.ts),
+      // so the gateway check is off to allow CORS preflight requests through.
+      "verify_jwt": false,
+      "import_map": "./functions/ocr/deno.json",
+      "entrypoint": "./functions/ocr/index.ts"
+    },
     "documents": {
       "enabled": true,
       "verify_jwt": false,
@@ -515,7 +522,6 @@
       "verify_jwt": false,
       "import_map": "./functions/onboarding/deno.json",
       "entrypoint": "./functions/onboarding/index.ts"
-
     }
   }
 }
