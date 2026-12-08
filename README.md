@@ -271,12 +271,26 @@ Errors (`{ "error": { "code": "...", "message": "..." } }`):
 Unit tests use mocked provider responses (clean printed text, rotated/partial, blank, provider failure, timeout, invalid and corrupt inputs, auth and limit checks), so they need no network or secrets and run in CI:
 
 ```powershell
-deno test --config supabase/functions/ocr/deno.json supabase/functions/_shared supabase/functions/ocr
+deno test --allow-read --config supabase/functions/ocr/deno.json supabase/functions/_shared supabase/functions/ocr
 deno check --config supabase/functions/ocr/deno.json supabase/functions/ocr/index.ts
 deno lint supabase/functions
 ```
 
-### Real smoke test
+(`--config` loads the function's import map; `--allow-read` lets the fixture test read the sample images.)
+
+### Try it with only a git clone (no download, no account)
+
+Needs only [Deno 2](https://deno.com). Sample images are in `supabase/functions/_shared/ocr/fixtures/`. Without a key it uses OCR.space's public demo key (shared and rate limited); a key in your environment or in the repo's `.env` is used first. Images are sent to OCR.space, so do not use private documents. The sign-in check is replaced locally only; everything else is the real handler and the real OCR call.
+
+```powershell
+# Prints the recognized text for the two bundled samples (add an image path to try your own)
+deno task --config supabase/functions/ocr/deno.json smoke
+
+# Opens a small page at http://127.0.0.1:8787 where you pick an image and see the result
+deno task --config supabase/functions/ocr/deno.json demo
+```
+
+### Real smoke test (deployed function)
 
 With the function running locally or deployed, and a signed-in user's access token in `$token`:
 
