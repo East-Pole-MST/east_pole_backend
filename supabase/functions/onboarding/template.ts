@@ -40,6 +40,23 @@ There are no toolbars to hunt through. East Pole uses Markdown, so you format as
 
 **Try it now.** Click at the end of this sentence, press Enter, and type \`##\` followed by a space.
 
+## Bookmark a spot
+
+Click in the text where you want to come back to, then choose **Bookmark** at the top of the page and give it a short name. It appears in the column on the right, and a blue dot appears in the margin beside that line.
+
+- Click a name in the column to jump back to that spot. The page scrolls there and your cursor goes with it.
+- Click the **×** beside a name to remove that bookmark. Your text is not touched.
+- The dot follows its words as you edit around it. Bookmarks are saved with the document, so they are there when you come back.
+
+## Bring in text from a picture
+
+Choose **Import image** to read the text out of a picture instead of typing it.
+
+1. Pick one PNG or JPEG, up to 1 MB.
+2. Choose **Read text**. The image is read by a third-party service, so avoid private or sensitive pictures.
+3. Check the Markdown it found. Lines the engine was unsure about are listed for you.
+4. Insert it into an empty document, add it to the end, or replace what is already there. Cancelling, or any error, leaves your document exactly as it was.
+
 ## Keyboard shortcuts
 
 Use Cmd on a Mac, and Ctrl on Windows and Linux.
