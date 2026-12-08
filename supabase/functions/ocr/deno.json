@@ -3,5 +3,10 @@
     "@supabase/functions-js": "jsr:@supabase/functions-js@^2",
     "@supabase/supabase-js": "npm:@supabase/supabase-js@^2",
     "@std/assert": "jsr:@std/assert@^1"
+  },
+  "tasks": {
+    "test": "deno test --allow-read ../_shared ../ocr",
+    "smoke": "deno run --allow-net --allow-read --allow-env ../_shared/ocr/smoke.ts",
+    "demo": "deno run --allow-net --allow-read --allow-env ../_shared/ocr/demo.ts"
   }
 }
