@@ -9,7 +9,8 @@ This document goes over the setup steps for the **East Pole** backend.
 * **Auth Configuration:**
   * Email sign-in enabled
 * **Storage:**
-  * Private bucket: `attachments`, for images users upload. Each user can upload, list, read and delete only files inside a folder named with their user id. The bucket accepts PNG, JPEG, WebP and GIF up to 5 MB, and no SVG, because SVG files can carry scripts. The app keeps background images under `<user id>/backgrounds/` and shows them through signed URLs.
+  * Private bucket: `attachments`, for images users upload. Each user can upload, list, read and delete only files inside a folder named with their user id. The bucket accepts PNG, JPEG, WebP and GIF up to 5 MB, and no SVG, because SVG files can carry scripts. The app keeps background images under `<user id>/backgrounds/` and images placed in a document's text under `<user id>/images/`, and shows them through signed URLs. A document's Markdown refers to an image as `![name](upload:<path>)`, which doesn't expire; the frontend swaps it for a signed URL when it shows the image.
+  * Removing an image from a document's text, or deleting the document, leaves the file in storage.
   * Storage files are not removed when an account is deleted. Delete a user's files (Storage → `attachments` → their folder) before deleting the user, or they stay behind.
 * **Baseline Schema & RLS:**
   * `public.profiles` table linked to `auth.users(id)` with Row-Level Security enabled (`SELECT`, `INSERT`, and `UPDATE` restricted to `auth.uid() = id`).
