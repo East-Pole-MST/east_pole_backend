@@ -58,3 +58,19 @@ jobs:
             done
           fi
           echo "Edge Function checks passed."
+
+      - name: Lint shared Edge Function modules
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -d "supabase/functions/_shared" ]; then
+            deno lint supabase/functions/_shared
+          fi
+          echo "Shared module lint passed."
+
+      - name: Run Edge Function unit tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Tests use mocked providers; no network access or secrets are needed.
+          deno test --allow-read --config supabase/functions/ocr/deno.json supabase/functions/_shared supabase/functions/ocr
