@@ -28,7 +28,7 @@ jobs:
       - name: Push database migrations
         run: |
           set -euo pipefail
-          supabase db push --include-all
+          supabase db push --include-all --remote --yes
 
       - name: Deploy Edge Functions
         run: |
@@ -40,7 +40,7 @@ jobs:
               [ "$fn_name" = "_shared" ] && continue
               if [ -f "${fn_dir}index.ts" ]; then
                 echo "Deploying Edge Function: $fn_name"
-                supabase functions deploy "$fn_name" --project-ref "$SUPABASE_PROJECT_ID" --no-verify-jwt
+                supabase functions deploy "$fn_name" --remote="$SUPABASE_PROJECT_ID" --no-verify-jwt --yes
               fi
             done
           fi
