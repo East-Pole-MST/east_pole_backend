@@ -17,13 +17,19 @@ export const ONBOARDING_TEMPLATE = {
 
 ## Find your way around
 
-- **My documents**, in the sidebar on the left, holds your folders and documents. Click a folder to open or close it, and click a document to open it.
+- **My documents**, in the sidebar on the left, lists your folders and documents. Click a document to open it. Click the arrow beside a folder to show or hide what's inside.
+- **New document** and **New folder**, just below the list, start a new one. Click its title to name it.
+- Click a folder's name to open it. There you can rename it, put it inside another folder, add documents to it, or delete it. Deleting a folder never deletes what's in it: everything moves up a level.
+- To move a document into a folder, use the **Folder** menu at the top of the document.
+- **Delete**, at the top right of a document, removes it for good.
 - **Settings** is at the bottom of the sidebar.
 - Below Settings are the email address you signed in with and a **Sign out** button.
 
 ## Write
 
-Click anywhere in a document and start typing. There are no toolbars to hunt through: East Pole uses Markdown, so you format as you type.
+Click anywhere in a document and start typing. East Pole saves your title and text to your account as you type: watch for **Saved** at the top of the page.
+
+There are no toolbars to hunt through. East Pole uses Markdown, so you format as you type.
 
 - Start a line with \`#\` and a space for a heading. Use \`##\` or \`###\` for smaller ones.
 - Start a line with \`-\` and a space for a bulleted list, or \`1.\` and a space for a numbered list.
