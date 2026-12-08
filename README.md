@@ -12,7 +12,7 @@ This document goes over the setup steps for the **East Pole** backend.
   * Private bucket: `attachments` (scoped by user UUID folder via RLS)
 * **Baseline Schema & RLS:**
   * `public.profiles` table linked to `auth.users(id)` with Row-Level Security enabled (`SELECT`, `INSERT`, and `UPDATE` restricted to `auth.uid() = id`).
-  * `public.documents` table (title + Markdown content) owned by `auth.users(id)`, with Row-Level Security so users can only read and change their own documents.
+  * `public.documents` table (title + Markdown content, `folder_id`, `template`, `updated_at`) owned by `auth.users(id)` through `owner_id`, with Row-Level Security so users can only read and change their own documents.
   * `public.folders` table for organizing documents. Folders can sit inside other folders (`parent_id`), and each document can sit in one folder (`documents.folder_id`, or `null` for the top level). Foreign keys require a document's folder and a folder's parent to have the same owner, and a trigger stops a folder from being moved inside itself.
   * `public.delete_folder(target_folder_id)` deletes a folder and moves its documents and subfolders up into the folder that contained it, in one transaction. Documents are never deleted with a folder. The frontend calls it with `supabase.rpc('delete_folder', { target_folder_id })`.
 * **Onboarding:** every new account gets a "Welcome to East Pole" document from the `onboarding` Edge Function. See [Onboarding document](#onboarding-document).
@@ -148,10 +148,14 @@ npx supabase functions deploy health --no-verify-jwt
 ```powershell
 npx supabase migration new <descriptive_name>
 # Edit the generated SQL file in supabase/migrations/
-npx supabase db push --remote
+npx supabase db reset                                     # replay every migration locally
+npx supabase db push --include-all --dry-run --remote     # show what CD would apply
 ```
 
-*(Note: Adding `--remote` is for a no-Docker workflow)
+*Never push migrations to the shared project from a feature branch. `main` is the only
+branch that deploys: merging a PR runs `supabase db push` in `deploy.yml`. A migration
+pushed from a branch reaches the shared database before review, and the next `main`
+deploy then collides with it — which is exactly what happened with `public.documents`.
 
 
 ## CI/CD Pipeline & Deployment
@@ -203,6 +207,8 @@ Successful responses return `success: true` and a data field. Failed responses r
 HTTP status codes include 200 for successful operations, 201 for creation, 400 for invalid input, 401 for authentication failure, 404 for missing or inaccessible documents, 405 for unsupported methods, and 500 for backend errors.
 
 The function validates the authenticated user and uses a user-scoped Supabase client. Database RLS policies restrict CRUD operations to the document owner.
+
+Documents belong to a user through `documents.owner_id`, and the function reads and writes that column. The frontend may also read and write `documents` directly through PostgREST; Row-Level Security applies either way.
 
 ### Local testing
 
