@@ -509,6 +509,19 @@
       "verify_jwt": false,
       "import_map": "./functions/ocr/deno.json",
       "entrypoint": "./functions/ocr/index.ts"
+    },
+    "documents": {
+      "enabled": true,
+      "verify_jwt": false,
+      "import_map": "./functions/documents/deno.json",
+      "entrypoint": "./functions/documents/index.ts"
+    },
+    "onboarding": {
+      "enabled": true,
+      // Checked by the function itself: it requires the secret API key, not a user JWT.
+      "verify_jwt": false,
+      "import_map": "./functions/onboarding/deno.json",
+      "entrypoint": "./functions/onboarding/index.ts"
     }
   }
 }
