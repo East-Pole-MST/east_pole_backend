@@ -46,7 +46,7 @@ export function deserializeDocument(data) {
     }
 
     validateDocumentId(data.id);
-    validateDocumentId(data.user_id);
+    validateDocumentId(data.owner_id);
     const input = validateDocumentInput(data);
 
     if (
@@ -58,7 +58,7 @@ export function deserializeDocument(data) {
 
     return {
         id: data.id,
-        user_id: data.user_id,
+        owner_id: data.owner_id,
         title: input.title,
         content: input.content,
         created_at: data.created_at,
