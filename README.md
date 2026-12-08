@@ -220,7 +220,11 @@ Success `200`:
   "language": "eng",
   "provider": "ocrspace",
   "empty": false,
-  "warnings": []
+  "warnings": [],
+  "markdown": "Meeting Notes
+
+Buy milk",
+  "uncertain": []
 }
 ```
 
@@ -228,6 +232,18 @@ Success `200`:
 * Other warnings: `partial_result`, `image_was_rotated`.
 * `confidence` is `null` when the engine does not report it (OCR.space does not).
 * `bbox` values are pixels in the source image.
+
+### Structured Markdown (`markdown`, `uncertain`)
+
+`markdown` is built by `_shared/ocr/markdown.ts`, a pure deterministic formatter (no AI, no network), so the same OCR output always gives the same Markdown.
+
+* Lines close together form one paragraph; a larger vertical gap starts a new one.
+* A short line much taller than typical becomes a heading (`#`, `##` or `###`).
+* Two or more consecutive bullet (`-`, `*`, bullet dot) or numbered (`1.`) lines become a list; a single marker-like line stays plain text.
+* Markdown and HTML control characters in the text are backslash-escaped, so the result renders as literal text and never as raw HTML.
+* If the engine returns no layout, the raw text is used with blank lines as paragraph breaks and the warning `layout_unavailable` is added.
+* Lines with engine confidence under 0.6 are listed in `uncertain` (`{ text, confidence }`) with the warning `low_confidence_text`; the Markdown itself is not changed. OCR.space does not report confidence, so this stays empty with it.
+* A blank image gives `"markdown": ""`.
 
 Errors (`{ "error": { "code": "...", "message": "..." } }`):
 

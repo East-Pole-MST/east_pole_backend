@@ -7,6 +7,7 @@
   "tasks": {
     "test": "deno test --allow-read ../_shared ../ocr",
     "smoke": "deno run --allow-net --allow-read --allow-env ../_shared/ocr/smoke.ts",
-    "demo": "deno run --allow-net --allow-read --allow-env ../_shared/ocr/demo.ts"
+    "demo": "deno run --allow-net --allow-read --allow-env ../_shared/ocr/demo.ts",
+    "verify": "deno run --allow-net --allow-read --allow-env ../_shared/ocr/verify.ts"
   }
 }

@@ -70,6 +70,10 @@ export interface OcrResponseBody {
   /** True when the image was valid but no text was found. */
   empty: boolean;
   warnings: string[];
+  /** Structured Markdown built from the recognized text (ticket #6). */
+  markdown: string;
+  /** Low-confidence segments, reported separately from the Markdown. */
+  uncertain: { text: string; confidence: number }[];
 }
 
 export interface OcrLimits {
