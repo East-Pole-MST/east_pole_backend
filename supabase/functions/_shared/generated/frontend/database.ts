@@ -11,6 +11,9 @@ export interface Document {
   // When the user bookmarked the document, or null. Bookmarked documents also show as
   // shortcuts in the sidebar's Bookmarks group.
   bookmarked_at?: string | null;
+  // The document's background: "stock:<id>" (an example photo in the frontend),
+  // "upload:<path>" (an image in the owner's folder of the attachments bucket) or null.
+  background_image?: string | null;
   created_at: string;
   updated_at: string;
 }

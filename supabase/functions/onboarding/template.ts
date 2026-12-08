@@ -22,6 +22,7 @@ export const ONBOARDING_TEMPLATE = {
 - Click a folder's name to open it. There you can rename it, put it inside another folder, add documents to it, or delete it. Deleting a folder never deletes what's in it: everything moves up a level.
 - To move a document into a folder, use the **Folder** menu at the top of the document.
 - To keep a document close at hand, click the star beside it in the sidebar, or **Bookmark** at the top right of the document. It then also appears under **Bookmarks** at the top of the sidebar, while staying in its own folder. Click the star again to remove the bookmark.
+- **Background**, at the top of a document, puts a photo behind it. Pick one of the examples, or upload your own image (PNG, JPEG, WebP or GIF, up to 5 MB). Only you can see the images you upload.
 - **Delete**, at the top right of a document, removes it for good.
 - **Settings** is at the bottom of the sidebar.
 - Below Settings are the email address you signed in with and a **Sign out** button.
