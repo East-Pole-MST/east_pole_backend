@@ -501,6 +501,13 @@
       "verify_jwt": false,
       "import_map": "./functions/health/deno.json",
       "entrypoint": "./functions/health/index.ts"
+    },
+    "onboarding": {
+      "enabled": true,
+      // Checked by the function itself: it requires the secret API key, not a user JWT.
+      "verify_jwt": false,
+      "import_map": "./functions/onboarding/deno.json",
+      "entrypoint": "./functions/onboarding/index.ts"
     }
   }
 }

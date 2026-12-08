@@ -12,6 +12,8 @@ This document goes over the setup steps for the **East Pole** backend.
   * Private bucket: `attachments` (scoped by user UUID folder via RLS)
 * **Baseline Schema & RLS:**
   * `public.profiles` table linked to `auth.users(id)` with Row-Level Security enabled (`SELECT`, `INSERT`, and `UPDATE` restricted to `auth.uid() = id`).
+  * `public.documents` table (title + Markdown content) owned by `auth.users(id)`, with Row-Level Security so users can only read and change their own documents.
+* **Onboarding:** every new account gets a "Welcome to East Pole" document from the `onboarding` Edge Function. See [Onboarding document](#onboarding-document).
 
 ## 2. Teammate Onboarding & Local Environment Setup
 
@@ -56,6 +58,44 @@ $key = ((Get-Content .env | Where-Object { $_ -match '^SUPABASE_ANON_KEY=' }) -r
 ```
 
 Expected response: {"message":"Hello Functions!"}
+
+## Onboarding document
+
+When someone creates an account, they get a "Welcome to East Pole" document in `public.documents` that shows them how the app works.
+
+1. The trigger `on_auth_user_created_request_onboarding` on `auth.users` runs when the account is created. It sends `POST /functions/v1/onboarding` with `{ "user_id": "<new user's id>" }` through `pg_net`.
+2. The `onboarding` Edge Function (`supabase/functions/onboarding/`) writes the document from `template.ts`.
+
+Sign-up never waits on this or fails because of it. If the call can't be made, Postgres logs a warning starting with `onboarding:` and the account is created anyway.
+
+The function only accepts the project's **secret** API key (`sb_secret_...`) in the `apikey` header, so it can't be called from the browser. Calling it twice for the same user is safe: the second call returns the existing document (`"created": false`) instead of making a copy.
+
+### One-time setup per environment
+
+The trigger reads the function's address and key from Vault. Until both secrets exist, new accounts get no onboarding document. Run this once in **SQL Editor** (hosted project) or in Studio at `http://127.0.0.1:54323` (local):
+
+```sql
+select vault.create_secret('https://etxeifqfutrckgnxuoak.supabase.co', 'project_url');
+select vault.create_secret('<default secret key, sb_secret_...>', 'functions_secret_key');
+```
+
+* Hosted: the secret key is under **Project Settings → API Keys**.
+* Local: use `http://host.docker.internal:54321` as `project_url`, because the request comes from inside the database container. The local secret key is shown by `npx supabase status`.
+* To change a value later: `select vault.update_secret((select id from vault.secrets where name = 'project_url'), '<new value>');`
+
+### Changing the document
+
+Edit `supabase/functions/onboarding/template.ts` and merge to `main`; CD redeploys the function. Only accounts created after that get the new text. Existing documents are not rewritten.
+
+### Giving an existing account the document
+
+Accounts created before this was set up don't have it. Find the user's id under **Authentication → Users**, then from `east_pole_backend` in PowerShell (with `.env` populated):
+
+```powershell
+$key = ((Get-Content .env | Where-Object { $_ -match '^SUPABASE_SERVICE_ROLE_KEY=' }) -replace '^SUPABASE_SERVICE_ROLE_KEY=', '').Trim().Trim('"').Trim("'"); curl.exe -X POST "https://etxeifqfutrckgnxuoak.supabase.co/functions/v1/onboarding" -H "apikey: $key" -H "Content-Type: application/json" -d '{\"user_id\":\"<user id>\"}'
+```
+
+Expected response: `{"created":true,"document":{"id":"...","title":"Welcome to East Pole"}}` (HTTP 201). A second call returns `"created":false` with the same document.
 
 
 
