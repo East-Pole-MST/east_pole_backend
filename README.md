@@ -137,3 +137,35 @@ git add east_pole_backend
 git commit -m "Update east_pole_backend submodule to latest main"
 git push
 ```
+## Authenticated Document Integration
+
+The `documents` Edge Function provides authenticated document CRUD operations through PostgreSQL.
+
+### Endpoint
+
+`POST /functions/v1/documents`
+
+Requests require a valid user access token.
+
+| Action | Required fields |
+|---|---|
+| list | action |
+| get | action, id |
+| create | action, title, content |
+| update | action, id, title, content |
+| delete | action, id |
+
+Successful responses return `success: true` and a data field. Failed responses return `success: false` and an error message.
+
+HTTP status codes include 200 for successful operations, 201 for creation, 400 for invalid input, 401 for authentication failure, 404 for missing or inaccessible documents, 405 for unsupported methods, and 500 for backend errors.
+
+The function validates the authenticated user and uses a user-scoped Supabase client. Database RLS policies restrict CRUD operations to the document owner.
+
+### Local testing
+
+Run:
+
+- `npx supabase start`
+- `npx supabase functions serve documents --no-verify-jwt`
+
+Database migrations and Edge Functions are deployed through the existing GitHub Actions workflow after approved changes are merged into main.
