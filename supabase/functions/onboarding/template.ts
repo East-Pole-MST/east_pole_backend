@@ -21,10 +21,9 @@ export const ONBOARDING_TEMPLATE = {
 - **New document** and **New folder**, just below the list, start a new one. Click its title to name it.
 - Click a folder's name to open it. There you can rename it, put it inside another folder, add documents to it, or delete it. Deleting a folder never deletes what's in it: everything moves up a level.
 - To move a document into a folder, use the **Folder** menu at the top of the document.
-- To keep a document close at hand, click the star beside it in the sidebar, or **Bookmark** at the top right of the document. It then also appears under **Bookmarks** at the top of the sidebar, while staying in its own folder. Click the star again to remove the bookmark.
+- To keep a document close at hand, click the star beside it in the sidebar, or **Star** at the top right of the document. It then also appears under **Starred** at the top of the sidebar, while staying in its own folder. Click the star again to unstar it.
 - **Background**, at the top of a document, puts a photo behind it. Pick one of the examples, or upload your own image (PNG, JPEG, WebP or GIF, up to 5 MB). Only you can see the images you upload.
 - **Insert image**, at the top of a document, puts a picture into your text where the cursor is. You can also paste or drag an image straight into the text. PNG, JPEG, WebP or GIF, up to 5 MB. Only you can see the images you upload.
-- **Read from image** turns the words in a photo, such as a page of notes, into text you can edit. It adds the text, not the picture. The photo is read by an outside service, so avoid private or sensitive pictures.
 - **Delete**, at the top right of a document, removes it for good.
 - **Settings** is at the bottom of the sidebar.
 - Below Settings are the email address you signed in with and a **Sign out** button.
@@ -54,7 +53,7 @@ Click in the text where you want to come back to, then choose **Bookmark** at th
 
 ## Bring in text from a picture
 
-Choose **Import image** to read the text out of a picture instead of typing it.
+Choose **Read from image** to read the text out of a picture instead of typing it. It adds the text, not the picture: to add the picture itself, use **Insert image**.
 
 1. Pick one PNG or JPEG, up to 1 MB.
 2. Choose **Read text**. The image is read by a third-party service, so avoid private or sensitive pictures.
