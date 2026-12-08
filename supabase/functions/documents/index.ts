@@ -130,7 +130,7 @@ Deno.serve(async (req) => {
             case "list": {
                 const { data, error } = await table
                     .select("*")
-                    .eq("user_id", user.id)
+                    .eq("owner_id", user.id)
                     .order("updated_at", {
                         ascending: false,
                     });
@@ -150,7 +150,7 @@ Deno.serve(async (req) => {
                 const { data, error } = await table
                     .insert({
                         ...input,
-                        user_id: user.id,
+                        owner_id: user.id,
                     })
                     .select()
                     .single();
@@ -167,7 +167,7 @@ Deno.serve(async (req) => {
                 const { data, error } = await table
                     .select("*")
                     .eq("id", id)
-                    .eq("user_id", user.id)
+                    .eq("owner_id", user.id)
                     .maybeSingle();
 
                 if (error) throw error;
@@ -189,7 +189,7 @@ Deno.serve(async (req) => {
                 const { data, error } = await table
                     .update(input)
                     .eq("id", id)
-                    .eq("user_id", user.id)
+                    .eq("owner_id", user.id)
                     .select()
                     .maybeSingle();
 
@@ -212,7 +212,7 @@ Deno.serve(async (req) => {
                 const { data, error } = await table
                     .delete()
                     .eq("id", id)
-                    .eq("user_id", user.id)
+                    .eq("owner_id", user.id)
                     .select("id")
                     .maybeSingle();
 
