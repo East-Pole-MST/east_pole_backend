@@ -9,12 +9,15 @@ This document goes over the setup steps for the **East Pole** backend.
 * **Auth Configuration:**
   * Email sign-in enabled
 * **Storage:**
-  * Private bucket: `attachments` (scoped by user UUID folder via RLS)
+  * Private bucket: `attachments`, for images users upload. Each user can upload, list, read and delete only files inside a folder named with their user id. The bucket accepts PNG, JPEG, WebP and GIF up to 5 MB, and no SVG, because SVG files can carry scripts. The app keeps background images under `<user id>/backgrounds/` and images placed in a document's text under `<user id>/images/`, and shows them through signed URLs. A document's Markdown refers to an image as `![name](upload:<path>)`, which doesn't expire; the frontend swaps it for a signed URL when it shows the image.
+  * Removing an image from a document's text, or deleting the document, leaves the file in storage.
+  * Storage files are not removed when an account is deleted. Delete a user's files (Storage → `attachments` → their folder) before deleting the user, or they stay behind.
 * **Baseline Schema & RLS:**
   * `public.profiles` table linked to `auth.users(id)` with Row-Level Security enabled (`SELECT`, `INSERT`, and `UPDATE` restricted to `auth.uid() = id`).
   * `public.documents` table (title + Markdown content, `folder_id`, `template`, `updated_at`) owned by `auth.users(id)` through `owner_id`, with Row-Level Security so users can only read and change their own documents.
   * `public.folders` table for organizing documents. Folders can sit inside other folders (`parent_id`), and each document can sit in one folder (`documents.folder_id`, or `null` for the top level). Foreign keys require a document's folder and a folder's parent to have the same owner, and a trigger stops a folder from being moved inside itself.
   * `documents.bookmarked_at`: when the user bookmarked the document, or `null`. Bookmarked documents appear as shortcuts in the sidebar's **Bookmarks** group without leaving their folder.
+  * `documents.background_image`: the photo behind the document. `stock:<id>` is an example photo that ships with the frontend, `upload:<path>` is one of the owner's images in `attachments`, and `null` is none. A check constraint enforces the format and requires an upload path to be inside the document owner's own folder.
   * `public.delete_folder(target_folder_id)` deletes a folder and moves its documents and subfolders up into the folder that contained it, in one transaction. Documents are never deleted with a folder. The frontend calls it with `supabase.rpc('delete_folder', { target_folder_id })`.
 * **Onboarding:** every new account gets a "Welcome to East Pole" document from the `onboarding` Edge Function. See [Onboarding document](#onboarding-document).
 
