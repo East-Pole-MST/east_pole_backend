@@ -220,7 +220,11 @@ Success `200`:
   "language": "eng",
   "provider": "ocrspace",
   "empty": false,
-  "warnings": []
+  "warnings": [],
+  "markdown": "Meeting Notes
+
+Buy milk",
+  "uncertain": []
 }
 ```
 
@@ -228,6 +232,18 @@ Success `200`:
 * Other warnings: `partial_result`, `image_was_rotated`.
 * `confidence` is `null` when the engine does not report it (OCR.space does not).
 * `bbox` values are pixels in the source image.
+
+### Structured Markdown (`markdown`, `uncertain`)
+
+`markdown` is built by `_shared/ocr/markdown.ts`, a pure deterministic formatter (no AI, no network), so the same OCR output always gives the same Markdown.
+
+* Lines close together form one paragraph; a larger vertical gap starts a new one.
+* A short line much taller than typical becomes a heading (`#`, `##` or `###`).
+* Two or more consecutive bullet (`-`, `*`, bullet dot) or numbered (`1.`) lines become a list; a single marker-like line stays plain text.
+* Markdown and HTML control characters in the text are backslash-escaped, so the result renders as literal text and never as raw HTML.
+* If the engine returns no layout, the raw text is used with blank lines as paragraph breaks and the warning `layout_unavailable` is added.
+* Lines with engine confidence under 0.6 are listed in `uncertain` (`{ text, confidence }`) with the warning `low_confidence_text`; the Markdown itself is not changed. OCR.space does not report confidence, so this stays empty with it.
+* A blank image gives `"markdown": ""`.
 
 Errors (`{ "error": { "code": "...", "message": "..." } }`):
 
@@ -264,10 +280,10 @@ deno lint supabase/functions
 
 ### Try it with only a git clone (no download, no account)
 
-Needs only [Deno 2](https://deno.com). Sample images are in `supabase/functions/_shared/ocr/fixtures/`. Without a key it uses OCR.space's public demo key (shared and rate limited); a key in your environment or in the repo's `.env` is used first. Images are sent to OCR.space, so do not use private documents. The sign-in check is replaced locally only; everything else is the real handler and the real OCR call.
+Needs only [Deno 2](https://deno.com). Sample images are in `supabase/functions/_shared/ocr/fixtures/`: `sample.png` (clean printed text), `sample_photo.jpg` (a simulated phone photo with tilt, uneven light and noise, containing a heading, a paragraph and a bullet list; regenerate with `make_sample_photo.py`) and `sample_blank.png` (no text). Without a key it uses OCR.space's public demo key (shared and rate limited); a key in your environment or in the repo's `.env` is used first. Images are sent to OCR.space, so do not use private documents. The sign-in check is replaced locally only; everything else is the real handler and the real OCR call.
 
 ```powershell
-# Prints the recognized text for the two bundled samples (add an image path to try your own)
+# Prints the recognized text for the three bundled samples (add an image path to try your own)
 deno task --config supabase/functions/ocr/deno.json smoke
 
 # Opens a small page at http://127.0.0.1:8787 where you pick an image and see the result
