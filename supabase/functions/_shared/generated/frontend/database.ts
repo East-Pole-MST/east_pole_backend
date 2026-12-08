@@ -8,6 +8,9 @@ export interface Document {
   template?: string | null;
   // The folder the document sits in, or null for the top level.
   folder_id?: string | null;
+  // When the user bookmarked the document, or null. Bookmarked documents also show as
+  // shortcuts in the sidebar's Bookmarks group.
+  bookmarked_at?: string | null;
   created_at: string;
   updated_at: string;
 }

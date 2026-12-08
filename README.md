@@ -14,6 +14,7 @@ This document goes over the setup steps for the **East Pole** backend.
   * `public.profiles` table linked to `auth.users(id)` with Row-Level Security enabled (`SELECT`, `INSERT`, and `UPDATE` restricted to `auth.uid() = id`).
   * `public.documents` table (title + Markdown content, `folder_id`, `template`, `updated_at`) owned by `auth.users(id)` through `owner_id`, with Row-Level Security so users can only read and change their own documents.
   * `public.folders` table for organizing documents. Folders can sit inside other folders (`parent_id`), and each document can sit in one folder (`documents.folder_id`, or `null` for the top level). Foreign keys require a document's folder and a folder's parent to have the same owner, and a trigger stops a folder from being moved inside itself.
+  * `documents.bookmarked_at`: when the user bookmarked the document, or `null`. Bookmarked documents appear as shortcuts in the sidebar's **Bookmarks** group without leaving their folder.
   * `public.delete_folder(target_folder_id)` deletes a folder and moves its documents and subfolders up into the folder that contained it, in one transaction. Documents are never deleted with a folder. The frontend calls it with `supabase.rpc('delete_folder', { target_folder_id })`.
 * **Onboarding:** every new account gets a "Welcome to East Pole" document from the `onboarding` Edge Function. See [Onboarding document](#onboarding-document).
 
