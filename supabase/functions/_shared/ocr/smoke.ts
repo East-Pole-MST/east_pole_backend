@@ -45,6 +45,7 @@ if (args.length > 0) {
   for (const file of args) ok = (await run("your image", file)) && ok;
 } else {
   ok = (await run("printed text", FIXTURES.printed)) && ok;
+  ok = (await run("simulated phone photo (heading, paragraph, bullets)", FIXTURES.photo)) && ok;
   ok = (await run("blank image (expect empty: true)", FIXTURES.blank)) && ok;
 }
 if (!ok) Deno.exit(1);
