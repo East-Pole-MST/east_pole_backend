@@ -11,6 +11,7 @@ import {
   OcrProviderError,
   type OcrResponseBody,
 } from "./types.ts";
+import { formatMarkdown } from "./markdown.ts";
 import { inspectImage } from "./validate.ts";
 
 export interface AuthenticatedUser {
@@ -181,6 +182,11 @@ export function createOcrHandler(
       const warnings = [...result.warnings];
       if (empty) warnings.push("no_text_detected");
 
+      const formatted = formatMarkdown({ text: result.text, blocks: result.blocks });
+      for (const w of formatted.warnings) {
+        if (!warnings.includes(w)) warnings.push(w);
+      }
+
       const body: OcrResponseBody = {
         text: result.text,
         blocks: result.blocks,
@@ -188,6 +194,8 @@ export function createOcrHandler(
         provider: deps.provider.name,
         empty,
         warnings,
+        markdown: formatted.markdown,
+        uncertain: formatted.uncertain,
       };
       return json(200, body);
     } catch (error) {
