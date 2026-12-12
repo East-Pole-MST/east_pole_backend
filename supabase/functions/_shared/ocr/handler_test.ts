@@ -46,7 +46,6 @@ Deno.test("valid PNG returns text, blocks and provider name", async () => {
   assertEquals(body.text, "Hello world");
   assertEquals(body.provider, "fake");
   assertEquals(body.empty, false);
-  // The fake provider returns no bounding boxes, so layout is unavailable.
   assertEquals(body.warnings, ["layout_unavailable"]);
   assertEquals(body.markdown, "Hello world");
   assertEquals(body.uncertain, []);
@@ -157,7 +156,6 @@ Deno.test("missing image field is rejected with 400", async () => {
 
 Deno.test("empty file is rejected with 400", async () => {
   const res = await handlerWith()(multipartRequest({ image: new Uint8Array(0) }));
-  // An empty upload may surface as a missing field or an empty file; both are 400.
   assertEquals(res.status, 400);
 });
 

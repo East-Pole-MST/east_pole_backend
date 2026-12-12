@@ -1,9 +1,4 @@
-// POST /functions/v1/ocr  (ticket #5)
-//
-// Authenticated image-to-text endpoint. Accepts one PNG or JPEG per request as
-// multipart/form-data (field "image", optional field "language", default "eng").
-// The image is validated, then forwarded to the configured OCR provider.
-// See README.md ("OCR service") for the full contract and setup.
+// POST /functions/v1/ocr: one PNG/JPEG as multipart field "image". See README.
 
 import "@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "@supabase/supabase-js";
@@ -27,7 +22,6 @@ const limits: OcrLimits = {
   timeoutMs: readPositiveInt("OCR_TIMEOUT_MS", DEFAULT_LIMITS.timeoutMs),
 };
 
-// Provider secret lives only in the server environment (Supabase secrets / .env).
 const apiKey = Deno.env.get("OCR_SPACE_API_KEY");
 const provider = apiKey ? createOcrSpaceProvider({ apiKey }) : null;
 

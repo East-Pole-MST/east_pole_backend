@@ -1,19 +1,9 @@
-// Deterministic OCR-to-Markdown formatter (ticket #6).
-//
-// Pure functions only: no network, no randomness, no AI. The same OCR output always
-// produces the same Markdown. The OCR adapter knows nothing about this module.
-//
-// Rules are deliberately conservative. When structure is unclear the output falls
-// back to plain paragraphs; nothing is invented and recognized words are never
-// reworded. Markdown control characters in the recognized text are backslash-escaped
-// so the result renders as the literal text and never as raw HTML.
+// Deterministic: never invents or rewords text.
 
 import type { OcrBlock } from "./types.ts";
 
 export interface MarkdownInput {
-  /** Raw recognized text. Used only when no layout blocks are available. */
   text: string;
-  /** Recognized lines in the provider's reading order. */
   blocks: OcrBlock[];
 }
 
@@ -24,17 +14,12 @@ export interface UncertainSegment {
 
 export interface MarkdownResult {
   markdown: string;
-  /** Machine-readable notes, e.g. "layout_unavailable". */
   warnings: string[];
-  /** Low-confidence text, reported separately. The Markdown itself is never altered. */
   uncertain: UncertainSegment[];
 }
 
-/** Lines below this confidence are listed in `uncertain` (when the engine reports one). */
 export const LOW_CONFIDENCE_THRESHOLD = 0.6;
-/** A gap larger than this fraction of the typical line height starts a new paragraph. */
 const PARAGRAPH_GAP_RATIO = 0.8;
-/** A line at least this much taller than typical may be a heading. */
 const HEADING_MIN_RATIO = 1.4;
 const HEADING_MAX_LENGTH = 80;
 
@@ -44,7 +29,6 @@ interface Line {
   left: number | null;
   height: number | null;
   confidence: number | null;
-  /** True when the raw text had a blank line before this line (no-layout fallback). */
   blankBefore: boolean;
 }
 
@@ -58,7 +42,6 @@ interface ItemBlock {
   ordered: boolean;
   number: number;
   text: string;
-  /** Original line text including its marker, used if the item ends up alone. */
   raw: string;
   left: number | null;
   last: Line;
@@ -73,9 +56,6 @@ interface ListBlock {
 type Block = ParagraphBlock | ItemBlock;
 type OutBlock = ParagraphBlock | ListBlock;
 
-// ---- Text cleanup -----------------------------------------------------------
-
-/** Drops control characters, converts all whitespace runs to single spaces, trims. */
 export function cleanText(input: string): string {
   let kept = "";
   for (const ch of input) {
@@ -87,21 +67,15 @@ export function cleanText(input: string): string {
   return kept.replace(/\s+/g, " ").trim();
 }
 
-/**
- * Escapes Markdown control characters so the text renders literally.
- * `<` and `>` are escaped, so raw HTML can never be produced.
- */
+/** `<` and `>` are escaped, so raw HTML is never produced. */
 export function escapeMarkdown(text: string): string {
   let out = text.replace(/[\\`*_[\]<>|~]/g, "\\$&");
   out = out.replace(/&(?=#?[A-Za-z0-9]+;)/g, "\\&");
-  // Characters that only matter at the start of a block.
   out = out.replace(/^#/, "\\#");
   out = out.replace(/^([-+])(?=[\s\-+]|$)/, "\\$1");
   out = out.replace(/^(\d+)([.)])(?=\s|$)/, "$1\\$2");
   return out;
 }
-
-// ---- Line building ----------------------------------------------------------
 
 function hasLayout(block: OcrBlock): boolean {
   return block.bbox !== null;
@@ -123,7 +97,6 @@ function buildLines(input: MarkdownInput): { lines: Line[]; layout: boolean } {
     return { lines: layout ? mergeRows(lines) : lines, layout };
   }
 
-  // No layout: fall back to the raw text, using blank lines as paragraph breaks.
   const lines: Line[] = [];
   let blank = false;
   for (const raw of input.text.split(/\r\n?|\n/)) {
@@ -145,11 +118,7 @@ function buildLines(input: MarkdownInput): { lines: Line[]; layout: boolean } {
   return { lines, layout: false };
 }
 
-/**
- * Merges consecutive fragments that sit on the same visual row (for engines that
- * return words or phrases instead of whole lines). Order is otherwise preserved:
- * the provider's reading order is trusted, so columns are never interleaved.
- */
+/** Reading order is trusted, so columns are never interleaved. */
 function mergeRows(lines: Line[]): Line[] {
   const rows: Line[][] = [];
   for (const line of lines) {
@@ -186,7 +155,7 @@ function sameRow(row: Line[], line: Line): boolean {
   return Math.abs(center - rowCenter) <= tolerance;
 }
 
-/** Typical line height: the lower median, so a few large headings do not skew it. */
+/** Lower median, so large headings don't skew it. */
 function typicalHeight(lines: Line[]): number | null {
   const heights = lines
     .map((l) => l.height)
@@ -195,8 +164,6 @@ function typicalHeight(lines: Line[]): number | null {
   if (heights.length === 0) return null;
   return heights[Math.floor((heights.length - 1) / 2)];
 }
-
-// ---- Block building ---------------------------------------------------------
 
 const BULLET_RE = /^([•●▪◦·‣▸►■○*\-–—])\s+(\S.*)$/u;
 const NUMBER_RE = /^(\d{1,3})[.)]\s+(\S.*)$/;
@@ -217,7 +184,6 @@ function continuesItem(
   if (typical === null || item.left === null) return false;
   if (line.left === null || line.top === null || prev.top === null) return false;
   if (line.blankBefore || startsNewParagraph(prev, line, typical)) return false;
-  // Wrapped item text is indented past the marker.
   return line.left > item.left + 0.5 * (line.height ?? typical);
 }
 
@@ -261,7 +227,6 @@ function buildBlocks(lines: Line[], typical: number | null): Block[] {
   return blocks;
 }
 
-/** Groups runs of 2+ same-type items into lists; a lone item stays plain text. */
 function groupLists(blocks: Block[]): OutBlock[] {
   const out: OutBlock[] = [];
   let i = 0;
@@ -282,15 +247,13 @@ function groupLists(blocks: Block[]): OutBlock[] {
     if (run.length >= 2) {
       out.push({ kind: "list", ordered: block.ordered, items: run });
     } else {
-      // Marker-like text on its own line is not enough evidence of a list.
+      // A lone marker-like line isn't evidence of a list.
       out.push({ kind: "paragraph", lines: [{ ...block.last, text: block.raw }] });
     }
     i = j;
   }
   return out;
 }
-
-// ---- Rendering --------------------------------------------------------------
 
 function headingLevel(
   block: ParagraphBlock,
@@ -319,8 +282,6 @@ function renderBlock(block: OutBlock, typical: number | null): string {
   const level = headingLevel(block, typical);
   return level === null ? text : `${"#".repeat(level)} ${text}`;
 }
-
-// ---- Public API -------------------------------------------------------------
 
 export function formatMarkdown(input: MarkdownInput): MarkdownResult {
   const { lines, layout } = buildLines(input);

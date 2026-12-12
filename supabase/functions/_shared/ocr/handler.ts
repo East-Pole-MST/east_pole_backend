@@ -1,8 +1,4 @@
-// Request handler for POST /functions/v1/ocr (ticket #5).
-// Dependencies are injected so the whole flow can be tested without a network,
-// a Supabase project, or a real OCR provider.
-//
-// Privacy: this module never logs image bytes or recognized text.
+// Never logs image bytes or recognized text.
 
 import {
   DEFAULT_LIMITS,
@@ -19,9 +15,7 @@ export interface AuthenticatedUser {
 }
 
 export interface OcrHandlerDeps {
-  /** Returns the user for a valid session token, or null. May throw if misconfigured. */
   authenticate(req: Request): Promise<AuthenticatedUser | null>;
-  /** Null when no OCR provider is configured (missing secret). */
   provider: OcrProvider | null;
   limits?: OcrLimits;
 }
@@ -34,7 +28,6 @@ export const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Max-Age": "86400",
 };
 
-// Multipart framing adds a little to the image size.
 const MULTIPART_OVERHEAD_BYTES = 64 * 1024;
 
 function json(status: number, body: unknown): Response {
@@ -65,7 +58,6 @@ export function createOcrHandler(
       return errorResponse(405, "method_not_allowed", "Use POST.");
     }
 
-    // 1. Authentication comes before anything else is read from the request.
     let user: AuthenticatedUser | null;
     try {
       user = await deps.authenticate(req);
@@ -88,7 +80,6 @@ export function createOcrHandler(
       );
     }
 
-    // 2. Cheap request-level checks before reading the body.
     const contentType = req.headers.get("content-type") ?? "";
     if (!contentType.toLowerCase().startsWith("multipart/form-data")) {
       return errorResponse(
@@ -109,7 +100,6 @@ export function createOcrHandler(
       );
     }
 
-    // 3. Read and validate the image.
     let form: FormData;
     try {
       form = await req.formData();
@@ -147,7 +137,6 @@ export function createOcrHandler(
     const bytes = new Uint8Array(await image.arrayBuffer());
     const info = inspectImage(bytes);
     if (!info) {
-      // Distinguish "not a PNG/JPEG at all" from "a PNG/JPEG that is broken".
       const looksLikeSupported = bytes.length >= 3 &&
         ((bytes[0] === 0x89 && bytes[1] === 0x50) ||
           (bytes[0] === 0xff && bytes[1] === 0xd8));
@@ -167,7 +156,6 @@ export function createOcrHandler(
       );
     }
 
-    // 4. Call the provider with a timeout.
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), limits.timeoutMs);
     try {
@@ -200,7 +188,6 @@ export function createOcrHandler(
       return json(200, body);
     } catch (error) {
       if (error instanceof OcrProviderError) {
-        // Log only the code and the safe message, never image data or text.
         console.error(`ocr provider failure: ${error.code}`);
         if (error.code === "provider_timeout") {
           return errorResponse(504, error.code, "The OCR provider timed out. Try again.");

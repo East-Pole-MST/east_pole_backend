@@ -1,10 +1,4 @@
-// Real smoke test: sends the bundled sample images (or the files you name) through the
-// real OCR handler to the real OCR.space API and prints the result.
-//
-//   deno task --config supabase/functions/ocr/deno.json smoke
-//   deno task --config supabase/functions/ocr/deno.json smoke path\to\your\image.png
-//
-// No setup needed: without an OCR_SPACE_API_KEY it uses OCR.space's public demo key.
+// deno task --config supabase/functions/ocr/deno.json smoke [image]
 
 import { createLocalHandler, FIXTURES, resolveApiKey } from "./local.ts";
 

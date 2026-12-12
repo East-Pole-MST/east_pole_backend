@@ -1,10 +1,4 @@
-// OCR.space provider adapter (ticket #5).
-// This is the only file that knows about the OCR.space API. To switch engines,
-// write another adapter that implements `OcrProvider` and select it in
-// `ocr/index.ts`; nothing else changes.
-//
-// Data handling: the image bytes are sent to https://api.ocr.space. The API key is
-// read from the OCR_SPACE_API_KEY secret on the server and never reaches the browser.
+// The only OCR.space-specific file; the API key stays server-side.
 
 import {
   type BoundingBox,
@@ -45,7 +39,6 @@ interface OcrSpaceResponse {
 export interface OcrSpaceOptions {
   apiKey: string;
   endpoint?: string;
-  /** Injectable for tests. */
   fetchImpl?: typeof fetch;
 }
 
@@ -131,8 +124,7 @@ export function createOcrSpaceProvider(options: OcrSpaceOptions): OcrProvider {
       }
 
       if (body.IsErroredOnProcessing || body.OCRExitCode === 3 || body.OCRExitCode === 4) {
-        // OCR.space reports unreadable images as an error with exit code 3.
-        // The provider's own message is deliberately not forwarded.
+        // Exit code 3 means unreadable; the provider's message is not forwarded.
         throw new OcrProviderError(
           "provider_error",
           `OCR provider failed (exit code ${body.OCRExitCode ?? "unknown"})`,
