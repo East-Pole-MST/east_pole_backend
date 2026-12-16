@@ -230,7 +230,6 @@
     },
     "ocr": {
       "enabled": true,
-      // The function checks the session itself; off so CORS preflight passes.
       "verify_jwt": false,
       "import_map": "./functions/ocr/deno.json",
       "entrypoint": "./functions/ocr/index.ts"
@@ -243,7 +242,6 @@
     },
     "onboarding": {
       "enabled": true,
-      // The function requires the secret key itself.
       "verify_jwt": false,
       "import_map": "./functions/onboarding/deno.json",
       "entrypoint": "./functions/onboarding/index.ts"
