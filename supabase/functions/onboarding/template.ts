@@ -13,56 +13,51 @@ export const ONBOARDING_TEMPLATE = {
   // second onboarding document the next time the function is called for them.
   key: "onboarding",
   title: "Welcome to East Pole",
-  content: `East Pole is a quiet place to write. This first document shows you around. It's yours like any other: change it, add to it, or delete it when you no longer need it.
+  content: `East Pole is designed to be a better text editor for writers, researchers, and the like. It offers quality-of-life features that should make navigating and working on documents seamless. 
 
-## Find your way around
+## Get Familiar with East Pole
 
-- **My documents**, in the sidebar on the left, lists your folders and documents. Click a document to open it. Click the arrow beside a folder to show or hide what's inside.
-- **New document** and **New folder**, just below the list, start a new one. Click its title to name it.
-- Click a folder's name to open it. There you can rename it, put it inside another folder, add documents to it, or delete it. Deleting a folder never deletes what's in it: everything moves up a level.
-- To move a document into a folder, use the **Folder** menu at the top of the document.
-- To keep a document close at hand, click the star beside it in the sidebar, or **Star** at the top right of the document. It then also appears under **Starred** at the top of the sidebar, while staying in its own folder. Click the star again to unstar it.
-- **Background**, at the top of a document, puts a photo behind it. Pick one of the examples, or upload your own image (PNG, JPEG, WebP or GIF, up to 5 MB). Only you can see the images you upload.
-- **Insert image**, at the top of a document, puts a picture into your text where the cursor is. You can also paste or drag an image straight into the text. PNG, JPEG, WebP or GIF, up to 5 MB. Only you can see the images you upload.
-- **Delete**, at the top right of a document, removes it for good.
-- **Settings** is at the bottom of the sidebar.
-- Below Settings are the email address you signed in with and a **Sign out** button.
+- **My documents**, in the sidebar on the left, shows your folders and documents. Click the arrow beside a folder to display its contents, and click a document to open it. 
+- **New document** and **New folder** can be used to make new documents and folders.
+- Click a folder's name to open it. Feel free to rename it, change its location (i.e. put it in another folder), add documents, or delete it. It's just a container, though, so the stuff inside won't be deleted.
+- If you want to move a document into a folder, use the **Folder** option at the top of the document. This is similar to moving around folders. 
+- If you use a document a lot and want it marked for easy access, click the "Star" option in the top right, and a shortcut will be made in the "Starred" section of the sidebar.
+- Use the **Background** button at the top of a document to choose a background for your document. Pick a pre-made background or upload your own. 
+- Use the **Insert image** button at the top of a document to add an image where your cursor has selected in the document. 
+- Use the **Delete** button at the top right of a document to delete your document. 
 
 ## Write
 
-Click anywhere in a document and start typing. East Pole saves your title and text to your account as you type: watch for **Saved** at the top of the page.
+Click in a document and type using your keyboard. Your progress will be auto-saved. 
 
-There are no toolbars to hunt through. East Pole uses Markdown, so you format as you type.
+ast Pole uses Markdown. Here are the shortcuts you should know:
 
-- Start a line with \`#\` and a space for a heading. Use \`##\` or \`###\` for smaller ones.
-- Start a line with \`-\` and a space for a bulleted list, or \`1.\` and a space for a numbered list.
-- Start a line with \`>\` and a space for a quote.
-- Type \`---\` at the start of an empty line for a dividing line.
-- Type three backticks and a space for a code block.
-- Wrap text in \`**\` for **bold**, in \`*\` for *italics*, in \`~~\` for ~~strikethrough~~, and in backticks for \`code\`.
+- Start with \`#\` and then a space to make a heading. Use \`##\` or \`###\` for smaller headings. 
+- Start with \`-\` and then a space for bullet points, or \`1.\` and a then space for a list that's numbered.
+- Start with \`>\` and then a space for a quote.
+- Use \`---\` and a space to a dividing line (on an empty line). 
+- Use three backticks and then a space if you want to create a code block.
+- Put text inside of these things for different results: \`**\` for **bold**, \`*\` for *italics*, \`~~\` for ~~strikethrough~~, and in backticks for \`code\`.
 
-**Try it now.** Click at the end of this sentence, press Enter, and type \`##\` followed by a space.
+## Bookmarking
 
-## Bookmark a spot
+Click in the text where you want to put a bookmark, then choose **Bookmark** at the top of the page (name it if you want). It appears under **Bookmarks** in the sidebar. 
 
-Click in the text where you want to come back to, then choose **Bookmark** at the top of the page and give it a short name. It appears under **Bookmarks** next to your text, and a blue dot appears in the margin beside that line.
+- Click a bookmark to jump to that spot. 
+- Click the "x" beside a bookmark to delete it (your text will be untouched). 
 
-- Click a name in the column to jump back to that spot. The page scrolls there and your cursor goes with it.
-- Click the **×** beside a name to remove that bookmark. Your text is not touched.
-- The dot follows its words as you edit around it. Bookmarks are saved with the document, so they are there when you come back.
+## Turn an image into text
 
-## Bring in text from a picture
+Use **Read from image** in the top of a document to grab the text from it and turn it into editable text in your document. 
 
-Choose **Read from image** to read the text out of a picture instead of typing it. It adds the text, not the picture: to add the picture itself, use **Insert image**.
+1. Pick a PNG or JPEG (max of 1 MB). Avoid putting sensitive info through this. 
+2. Click **Read text**, then add it to the document or replace the document. 
 
-1. Pick one PNG or JPEG, up to 1 MB.
-2. Choose **Read text**. The image is read by a third-party service, so avoid private or sensitive pictures.
-3. Check the Markdown it found. Lines the engine was unsure about are listed for you.
-4. Insert it into an empty document, add it to the end, or replace what is already there. Cancelling, or any error, leaves your document exactly as it was.
+Use **Insert Image** instead to add the image itself instead of text, if you want. 
 
 ## Keyboard shortcuts
 
-Use Cmd on a Mac, and Ctrl on Windows and Linux.
+Use Ctrl on Windows and Linux, but Cmd on Mac.
 
 - **Bold:** Cmd/Ctrl + B
 - **Italics:** Cmd/Ctrl + I
@@ -71,9 +66,9 @@ Use Cmd on a Mac, and Ctrl on Windows and Linux.
 - **Undo:** Cmd/Ctrl + Z
 - **Redo:** Cmd/Ctrl + Shift + Z
 
-## Your account
+## Final Notes
 
-- Your documents are private. Only you can see them, and only after you sign in.
-- On a shared computer, sign out from the bottom of the sidebar when you're done.
+- Your documents are private and limited to your account. 
+- You can sign out at the bottom of the sidebar.
 `,
 };
