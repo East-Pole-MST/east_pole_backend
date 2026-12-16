@@ -56,6 +56,5 @@ create trigger bookmarks_updated_at
   for each row
   execute function public.update_document_timestamp();
 
--- Signed-out visitors have no reason to reach this table.
 revoke all on table public.bookmarks from anon;
 grant select, insert, update, delete on table public.bookmarks to authenticated, service_role;
