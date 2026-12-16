@@ -1,4 +1,3 @@
-// Trust the bytes, never the client's Content-Type or name.
 
 import type { SupportedMimeType } from "./types.ts";
 
@@ -47,7 +46,6 @@ function chunkType(bytes: Uint8Array, offset: number): string {
 }
 
 function inspectPng(bytes: Uint8Array): ImageInfo | null {
-  // Signature (8) + IHDR (25) + IEND (12).
   if (bytes.length < 8 + 25 + 12) return null;
   if (readU32(bytes, 8) !== 13 || chunkType(bytes, 12) !== "IHDR") return null;
   const width = readU32(bytes, 16);
@@ -63,7 +61,6 @@ function isSofMarker(marker: number): boolean {
 }
 
 function inspectJpeg(bytes: Uint8Array): ImageInfo | null {
-  // Allow a little trailing padding.
   let hasEoi = false;
   const tailStart = Math.max(2, bytes.length - 64);
   for (let i = bytes.length - 2; i >= tailStart; i--) {
