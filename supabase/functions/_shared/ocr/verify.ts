@@ -1,9 +1,7 @@
-// Live check against OCR.space (`deno task verify`).
 
 import { createLocalHandler, FIXTURES, resolveApiKey } from "./local.ts";
 import type { OcrResponseBody } from "./types.ts";
 
-/** Not in the repo, so only OCR of the image can produce them. */
 const EXPECTED_FROM_IMAGE = ["meeting notes", "and eggs", "call sam", "5pm"];
 
 interface CheckResult {
