@@ -1,11 +1,4 @@
-// Local demo page: pick an image in the browser and see the OCR result.
-//
-//   deno task --config supabase/functions/ocr/deno.json demo
-//   then open http://127.0.0.1:8787
-//
-// It runs the real OCR handler against the real OCR.space API. Only the sign-in check is
-// replaced (there is no Supabase session locally), so it listens on 127.0.0.1 only.
-// Do not use private documents: images are sent to OCR.space (third party).
+// Local OCR demo (`deno task demo`). Images go to OCR.space: no private documents.
 
 import { createLocalHandler, resolveApiKey } from "./local.ts";
 

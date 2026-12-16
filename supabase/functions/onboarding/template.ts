@@ -1,16 +1,7 @@
-// The onboarding document every new account starts with.
-//
-// `content` is Markdown, rendered by the frontend's Tiptap editor (StarterKit +
-// Markdown, no raw HTML). The page already shows `title` as its heading, so the
-// content starts with a paragraph, not a `#` heading.
-//
-// Describe only what the app does today. When a feature lands (creating
-// documents, saving, settings), add it here. Changes apply to accounts created
-// after the function is redeployed; existing documents are not rewritten.
+// Markdown. The page shows `title` as the heading, so no `#` heading here.
 
 export const ONBOARDING_TEMPLATE = {
-  // Stored in documents.template. Changing it would give existing users a
-  // second onboarding document the next time the function is called for them.
+  // Changing this gives existing users a second onboarding document.
   key: "onboarding",
   title: "Welcome to East Pole",
   content: `East Pole is designed to be a better text editor for writers, researchers, and the like. It offers quality-of-life features that should make navigating and working on documents seamless. 

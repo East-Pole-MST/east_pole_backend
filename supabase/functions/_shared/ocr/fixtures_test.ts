@@ -1,6 +1,3 @@
-// Guards the bundled sample images used by the smoke test and demo: they must stay
-// valid images that the service would accept.
-
 import { assertEquals, assertExists } from "@std/assert";
 import { FIXTURES } from "./local.ts";
 import { inspectImage } from "./validate.ts";

@@ -1,18 +1,3 @@
-// Fidelity checks: evidence that the pipeline reports what is in the image and
-// nothing else. Everything here is offline and deterministic (the provider is a
-// canned OCR.space response), so these run in CI with no network and no secrets.
-//
-// 1. The formatter never invents or rewords a word: every word in the Markdown
-//    already exists in the OCR text it was built from.
-// 2. A blank image produces no text.
-// 3. The same image always produces the same response.
-// 4. Text the provider adds by itself is reported, not hidden. OCR.space does this
-//    with its public demo key, which is why the live blank-image check in
-//    verify.ts needs a real API key.
-//
-// The live counterpart, which proves that real pixels become that text, is
-// verify.ts (`deno task verify`).
-
 import { assert, assertEquals } from "@std/assert";
 import { createOcrHandler } from "./handler.ts";
 import { formatMarkdown } from "./markdown.ts";
@@ -27,7 +12,6 @@ import {
 } from "./testing.ts";
 import type { OcrProvider, OcrResponseBody } from "./types.ts";
 
-/** Text full of Markdown control characters, to prove escaping adds no words. */
 const FIXTURE_MARKDOWN_CHARS = {
   ParsedResults: [
     {
@@ -74,7 +58,6 @@ async function recognize(body: unknown) {
   });
 }
 
-/** Every alphanumeric word in the text, lowercased. */
 function words(text: string): Set<string> {
   return new Set(text.toLowerCase().match(/[a-z0-9]+/g) ?? []);
 }

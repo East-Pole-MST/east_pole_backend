@@ -1,20 +1,9 @@
-// Live proof that a PNG really becomes that text (tickets #5 and #6).
-//
-//   deno task --config supabase/functions/ocr/deno.json verify
-//
-// This is the only check that proves the pipeline reads pixels instead of
-// repeating text that already exists in the repository: the assertions below look
-// for words that appear nowhere in the source tree ("Call Sam", "and eggs",
-// "5pm"), so only OCR of fixtures/sample.png can produce them.
-//
-// It calls the real OCR.space API. Without OCR_SPACE_API_KEY it falls back to the
-// public demo key, which injects an advisory sentence into the recognized text;
-// in that mode the blank-image check is skipped rather than failed.
+// Live check against OCR.space (`deno task verify`).
 
 import { createLocalHandler, FIXTURES, resolveApiKey } from "./local.ts";
 import type { OcrResponseBody } from "./types.ts";
 
-/** Words that exist nowhere in the repository, so they can only come from the image. */
+/** Not in the repo, so only OCR of the image can produce them. */
 const EXPECTED_FROM_IMAGE = ["meeting notes", "and eggs", "call sam", "5pm"];
 
 interface CheckResult {

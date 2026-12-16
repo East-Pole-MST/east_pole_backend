@@ -72,5 +72,4 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          # Tests use mocked providers; no network access or secrets are needed.
           deno test --allow-read --config supabase/functions/ocr/deno.json supabase/functions/_shared supabase/functions/ocr

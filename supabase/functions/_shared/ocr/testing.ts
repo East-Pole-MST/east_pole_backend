@@ -1,5 +1,3 @@
-// Test helpers and fixtures for the OCR service. Not imported by deployed code.
-
 function u32(value: number): number[] {
   return [(value >>> 24) & 0xff, (value >>> 16) & 0xff, (value >>> 8) & 0xff, value & 0xff];
 }
@@ -8,28 +6,26 @@ function ascii(text: string): number[] {
   return [...text].map((c) => c.charCodeAt(0));
 }
 
-/** Builds a structurally valid PNG header + IEND (no real pixel data). */
 export function makePng(width: number, height: number): Uint8Array {
   return new Uint8Array([
     0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
     ...u32(13), ...ascii("IHDR"), ...u32(width), ...u32(height), 8, 2, 0, 0, 0,
-    ...u32(0), // CRC (not validated)
+    ...u32(0),
     ...u32(0), ...ascii("IDAT"), ...u32(0),
     ...u32(0), ...ascii("IEND"), 0xae, 0x42, 0x60, 0x82,
   ]);
 }
 
-/** Builds a structurally valid JPEG with a baseline frame header. */
 export function makeJpeg(width: number, height: number): Uint8Array {
   return new Uint8Array([
-    0xff, 0xd8, // SOI
-    0xff, 0xe0, 0x00, 0x04, 0x00, 0x00, // APP0 (empty)
+    0xff, 0xd8,
+    0xff, 0xe0, 0x00, 0x04, 0x00, 0x00,
     0xff, 0xc0, 0x00, 0x11, 0x08,
     (height >> 8) & 0xff, height & 0xff, (width >> 8) & 0xff, width & 0xff,
-    0x03, 0x01, 0x22, 0x00, 0x02, 0x11, 0x01, 0x03, 0x11, 0x01, // SOF0
-    0xff, 0xda, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3f, 0x00, // SOS
-    0x12, 0x34, 0x56, // entropy data
-    0xff, 0xd9, // EOI
+    0x03, 0x01, 0x22, 0x00, 0x02, 0x11, 0x01, 0x03, 0x11, 0x01,
+    0xff, 0xda, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3f, 0x00,
+    0x12, 0x34, 0x56,
+    0xff, 0xd9,
   ]);
 }
 
@@ -37,7 +33,6 @@ export function makeGif(): Uint8Array {
   return new Uint8Array([...ascii("GIF89a"), 1, 0, 1, 0, 0, 0, 0, 0x3b]);
 }
 
-/** Wraps bytes in a multipart request the way the browser would. */
 export function multipartRequest(
   fields: { image?: Uint8Array | null; filename?: string; type?: string; language?: string },
   headers: Record<string, string> = { Authorization: "Bearer test-token" },
@@ -59,8 +54,6 @@ export function multipartRequest(
     body: form,
   });
 }
-
-// ---- Canned OCR.space responses (provider fixtures) -------------------------
 
 export const FIXTURE_CLEAN_PRINTED = {
   ParsedResults: [
